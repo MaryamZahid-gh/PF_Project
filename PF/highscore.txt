@@ -1,0 +1,12 @@
+Player              Score
+-----------------------------------
+Hamna               55             
+Ethan               50             
+Lane                40             
+maryam              40             
+fatima              31             
+Terra               30             
+Maryam              30             
+umar                29             
+Zeus                20             
+ahmad               20             

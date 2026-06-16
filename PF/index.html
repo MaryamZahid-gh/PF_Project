@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MISSION IMPOSSIBLE: ESCAPE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <script>
+    window.addEventListener('error', function(e) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'debug-error-banner';
+      errDiv.style.position = 'fixed';
+      errDiv.style.top = '10px';
+      errDiv.style.left = '10px';
+      errDiv.style.right = '10px';
+      errDiv.style.backgroundColor = 'rgba(200, 40, 50, 0.95)';
+      errDiv.style.color = '#ffffff';
+      errDiv.style.padding = '15px';
+      errDiv.style.border = '2px solid #ff3c3c';
+      errDiv.style.borderRadius = '5px';
+      errDiv.style.zIndex = '99999';
+      errDiv.style.fontFamily = 'monospace';
+      errDiv.style.fontSize = '14px';
+      errDiv.style.whiteSpace = 'pre-wrap';
+      errDiv.innerText = 'Script Error Captured:\n' + e.message + '\nFile: ' + e.filename + '\nLine: ' + e.lineno;
+      document.body.appendChild(errDiv);
+    });
+  </script>
+  <div id="game-wrapper">
+    <canvas id="game-canvas" width="900" height="800"></canvas>
+
+    <!-- Overlay Screens -->
+    <!-- 1. MAIN MENU — frameless, fullscreen, matches reference -->
+    <div id="menu-screen" class="overlay-screen" style="justify-content: flex-start; align-items: stretch; padding: 0;">
+      <div class="menu-fullscreen">
+        <!-- Title block centered at top -->
+        <div class="menu-title-block">
+          <h1 class="menu-title">MISSION IMPOSSIBLE</h1>
+          <div class="menu-title-line"></div>
+          <h2 class="menu-subtitle">CHRONICLES OF ESCAPE</h2>
+        </div>
+
+        <!-- Two-column: buttons left, canvas warrior right -->
+        <div class="menu-columns">
+          <div class="menu-buttons-col">
+            <button id="btn-start"       class="menu-btn">START MISSION</button>
+            <button id="btn-leaderboard" class="menu-btn">LEADERBOARD</button>
+            <button id="btn-brief"       class="menu-btn">MISSION BRIEF</button>
+            <button id="btn-abort"       class="menu-btn">ABORT</button>
+          </div>
+          <!-- Warrior is drawn on the canvas — this column is transparent -->
+          <div class="menu-warrior-col"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. NAME ENTRY -->
+    <div id="name-screen" class="overlay-screen hidden">
+      <div class="cyber-frame cyber-frame--card">
+        <div class="frame-corner top-left"></div>
+        <div class="frame-corner top-right"></div>
+        <div class="frame-corner bottom-left"></div>
+        <div class="frame-corner bottom-right"></div>
+
+        <h3>IDENTIFY YOUR MISSION SPY</h3>
+        <div class="hud-subtitle">INPUT SECURITY CREDENTIALS</div>
+
+        <div class="input-group">
+          <label class="input-label" for="player-name-input">Enter Spy Name:</label>
+          <input type="text" id="player-name-input" class="cyber-input" placeholder="AGENT_HUNT" maxlength="12" autocomplete="off">
+        </div>
+
+        <button id="btn-commence" class="cyber-btn center-btn">COMMENCE MISSION</button>
+
+        <div style="text-align: center; color: var(--color-text-muted); font-size: 0.85rem; margin-top: 25px;">
+          Press Enter to commence &nbsp;•&nbsp; Press Esc to cancel
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. RULES / MISSION BRIEF -->
+    <div id="brief-screen" class="overlay-screen hidden">
+      <div class="cyber-frame cyber-frame--card" style="max-width:640px;">
+        <div class="frame-corner top-left"></div>
+        <div class="frame-corner top-right"></div>
+        <div class="frame-corner bottom-left"></div>
+        <div class="frame-corner bottom-right"></div>
+
+        <h3>SPY MISSION PROTOCOL</h3>
+        <div class="hud-subtitle">SECTOR ESCAPE RULES</div>
+
+        <div class="rules-container">
+          <div class="rules-line">
+            <span class="rules-heading">1. ETHAN HUNT (TERRA HERO) OPERATIONS:</span>
+            <div class="rules-body">
+              • Navigate using KEYBOARD ARROWS (or Mobile D-Pad).<br>
+              • Dashing: Press SPACEBAR (or Mobile Dash Button) to dodge obstacles and enemies.<br>
+              • Escaping: Reach the cyan portal at the top of the map to exit the sector.
+            </div>
+          </div>
+          <div class="rules-line">
+            <span class="rules-heading">2. WEAPON CAPABILITIES (LASERS):</span>
+            <div class="rules-body">
+              • Fire energy blasts using W (Up), A (Left), S (Down), D (Right) keys (or Mobile Fire Buttons).<br>
+              • Only one laser projectile can exist on screen at a time.<br>
+              • Lasers disintegrate Robot Guardians and damage Warlord Solomon.
+            </div>
+          </div>
+          <div class="rules-line">
+            <span class="rules-heading">3. THREAT EVALUATION:</span>
+            <div class="rules-body">
+              • Guard count and intelligence increase with each sector level.<br>
+              • Enemies track player positions in real time.<br>
+              • Solomon Lane (Boss) tracks player and speeds up per sector.
+            </div>
+          </div>
+          <div class="rules-line">
+            <span class="rules-heading">4. STAT RETENTION & SCORE:</span>
+            <div class="rules-body">
+              • Shield Cores: Max 3 standard, upgradeable to 6. Core health resets per level.<br>
+              • Every 10 seconds of survival awards +1 score point.
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-brief-close" class="cyber-btn center-btn">RETURN TO MENU</button>
+      </div>
+    </div>
+
+    <!-- 4. LEADERBOARD -->
+    <div id="leaderboard-screen" class="overlay-screen hidden">
+      <div class="cyber-frame cyber-frame--card">
+        <div class="frame-corner top-left"></div>
+        <div class="frame-corner top-right"></div>
+        <div class="frame-corner bottom-left"></div>
+        <div class="frame-corner bottom-right"></div>
+
+        <h3>LEADERBOARD RECORDS</h3>
+        <div class="hud-subtitle">HIGH SCORE HISTORY DATA</div>
+
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th style="width: 15%">RANK</th>
+              <th style="width: 55%">SPY NAME</th>
+              <th style="width: 30%">FINAL SCORE</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-entries">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+
+        <button id="btn-leaderboard-close" class="cyber-btn center-btn">RETURN TO MENU</button>
+      </div>
+    </div>
+
+    <!-- 5. UPGRADE SHOP -->
+    <div id="shop-screen" class="overlay-screen hidden">
+      <div class="cyber-frame cyber-frame--card" style="max-width: 600px;">
+        <div class="frame-corner top-left"></div>
+        <div class="frame-corner top-right"></div>
+        <div class="frame-corner bottom-left"></div>
+        <div class="frame-corner bottom-right"></div>
+
+        <h3>UPGRADE TERMINAL</h3>
+        <div class="hud-subtitle" id="shop-sector-header">SECTOR SECURED</div>
+        <div style="text-align: center; color: var(--color-gold); font-size: 1.15rem; margin-bottom: 20px; font-weight: bold;" id="shop-credits-txt">
+          AVAILABLE CREDITS: 0
+        </div>
+
+        <div class="shop-grid">
+          <!-- Card 1 -->
+          <div class="shop-card" data-upgrade="0" id="shop-card-multishot">
+            <div class="shop-card-left">
+              <div class="shop-card-title">[1] MULTI-SHOT MODULE</div>
+              <div class="shop-card-desc">Equip multi-directional laser spread</div>
+              <div class="shop-card-cost">Cost: 8 CREDITS</div>
+            </div>
+            <div class="shop-card-status" id="shop-status-multishot">AVAILABLE</div>
+          </div>
+          <!-- Card 2 -->
+          <div class="shop-card" data-upgrade="1" id="shop-card-speed">
+            <div class="shop-card-left">
+              <div class="shop-card-title">[2] EXOSUIT THRUSTERS</div>
+              <div class="shop-card-desc">Increase movement velocity</div>
+              <div class="shop-card-cost">Cost: 6 CREDITS</div>
+            </div>
+            <div class="shop-card-status" id="shop-status-speed">LEVEL 0/3</div>
+          </div>
+          <!-- Card 3 -->
+          <div class="shop-card" data-upgrade="2" id="shop-card-health">
+            <div class="shop-card-left">
+              <div class="shop-card-title">[3] RESERVE SHIELD CORE</div>
+              <div class="shop-card-desc">Add +1 auxiliary shield core</div>
+              <div class="shop-card-cost">Cost: 10 CREDITS</div>
+            </div>
+            <div class="shop-card-status" id="shop-status-health">LEVEL 0/3</div>
+          </div>
+        </div>
+
+        <button id="btn-shop-deploy" class="cyber-btn center-btn" style="max-width: 200px;">DEPLOY</button>
+      </div>
+    </div>
+
+    <!-- 6. LEVEL UP TRANSITION -->
+    <div id="levelup-screen" class="overlay-screen hidden" style="background-color: var(--color-bg-dark);">
+      <div class="cyber-frame cyber-frame--card" style="width: 700px; height: 300px; max-width: 700px; max-height: 300px; background: rgb(25, 35, 30); padding: 30px; overflow: hidden; border-color: var(--color-panel-border);">
+        <div class="frame-corner top-left"></div>
+        <div class="frame-corner top-right"></div>
+        <div class="frame-corner bottom-left"></div>
+        <div class="frame-corner bottom-right"></div>
+
+        <h3 style="margin-top: 10px; font-size: 1.8rem;">SECTOR CLEARED</h3>
+        <div id="levelup-title-sector" style="color: var(--color-text-light); font-size: 1.15rem; font-weight: bold; text-align: center; margin-top: 10px; margin-bottom: 20px; font-family: 'Share Tech Mono', monospace; letter-spacing: 1px;">TRANSITING TO SECTOR...</div>
+        
+        <!-- Rotating portal loading anim -->
+        <div style="height: 60px; display: flex; justify-content: center; align-items: center; position: relative;">
+          <div style="width: 60px; height: 26px; border: 3px solid var(--color-portal); border-radius: 50%; animation: spin 2.0s linear infinite;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. VICTORY -->
+    <div id="victory-screen" class="overlay-screen hidden" style="background-color: rgba(10,20,15,0.96);">
+      <div class="cyber-frame cyber-frame--card">
+        <div class="frame-corner top-left"></div>
+        <div class="frame-corner top-right"></div>
+        <div class="frame-corner bottom-left"></div>
+        <div class="frame-corner bottom-right"></div>
+
+        <h1>YOU WIN!</h1>
+        <div class="hud-subtitle">ALL 5 SECTORS CLEARED!</div>
+
+        <div style="text-align: center; margin: 20px 0; font-size: 1.25rem; line-height: 1.8;">
+          <div style="color: var(--color-text-light);">SPY CODENAME: <span id="victory-spy" style="color:var(--color-gold);">AGENT</span></div>
+          <div style="color: var(--color-gold-bright); font-weight: bold;">FINAL SCORE: <span id="victory-score">0</span></div>
+        </div>
+
+        <button id="btn-victory-close" class="cyber-btn center-btn">RETURN TO MENU</button>
+      </div>
+    </div>
+
+    <!-- 8. GAME OVER -->
+    <div id="gameover-screen" class="overlay-screen hidden">
+      <div class="cyber-frame cyber-frame--card">
+        <div class="frame-corner top-left"></div>
+        <div class="frame-corner top-right"></div>
+        <div class="frame-corner bottom-left"></div>
+        <div class="frame-corner bottom-right"></div>
+
+        <h1 style="color: var(--color-crimson); text-shadow: 0 0 15px rgba(200,40,50,0.5);">MISSION FAILED</h1>
+        <div class="hud-subtitle" style="color: var(--color-crimson);">SHIELD CAPABILITIES LOST</div>
+
+        <div style="text-align: center; margin: 28px 0; font-size: 1.15rem; line-height: 2.0; color: var(--color-gold-bright);">
+          <div>SPY NAME: <span id="gameover-spy">AGENT</span></div>
+          <div>FINAL SCORE: <span id="gameover-score">0</span></div>
+          <div>SECTORS CLEARED: <span id="gameover-sectors">0</span></div>
+        </div>
+
+        <button id="btn-gameover-close" class="cyber-btn center-btn">RETURN TO MENU</button>
+      </div>
+    </div>
+
+    <!-- Mobile Screen Controllers -->
+    <div id="mobile-controls">
+      <!-- Movement D-Pad -->
+      <div class="dpad-container">
+        <div class="touch-btn dpad-btn dpad-up" data-dir="up">▲</div>
+        <div class="touch-btn dpad-btn dpad-left" data-dir="left">◀</div>
+        <div class="touch-btn dpad-btn dpad-center"></div>
+        <div class="touch-btn dpad-btn dpad-right" data-dir="right">▶</div>
+        <div class="touch-btn dpad-btn dpad-down" data-dir="down">▼</div>
+      </div>
+
+      <!-- Action Fire Pad & Dash -->
+      <div class="action-container">
+        <!-- Dash on left side of action container -->
+        <div class="touch-btn dash-btn" id="touch-dash">DASH</div>
+        
+        <!-- Firing Direction Pad -->
+        <div class="fire-dpad">
+          <div class="touch-btn fire-btn fire-up" data-fire="w">W</div>
+          <div class="touch-btn fire-btn fire-left" data-fire="a">A</div>
+          <div class="touch-btn fire-btn fire-right" data-fire="d">D</div>
+          <div class="touch-btn fire-btn fire-down" data-fire="s">S</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
